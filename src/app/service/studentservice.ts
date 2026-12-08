@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { IFilterStudent, IreturnMessage, Istudent } from '../interface/istudent';
+import { ICourse, IFilterStudent, IPagedResult, IreturnMessage, Istudent } from '../interface/istudent';
 
 @Injectable({
   providedIn: 'root',
@@ -12,15 +12,15 @@ export class Studentservice {
 
   constructor(private http: HttpClient) { }
 
-  getAllStudents(Filterstudent:IFilterStudent): Observable<Istudent[]> {
+  getAllStudents(Filterstudent:IFilterStudent): Observable<IPagedResult<Istudent>> {
 
      let params = new HttpParams();
 
     if (Filterstudent.pageNumber)
-    {debugger
+    {
        params=params.set('pageNumber',Filterstudent.pageNumber);
     }
-    return this.http.get<Istudent[]>(`${this.baseUrl}/Student/GetStudentDetails`, { params });
+    return this.http.get<IPagedResult<Istudent>>(`${this.baseUrl}/Student/GetStudentDetails`, { params });
   }
 
   createStudent(data: Istudent): Observable<IreturnMessage> {
@@ -34,5 +34,13 @@ export class Studentservice {
   deleteStudent(studentId: number): Observable<IreturnMessage> {
     return this.http.delete<IreturnMessage>(`${this.baseUrl}/Student/DeleteStudent/${studentId}`);
   }
+
+  getAllCourse(): Observable<ICourse[]> {
+    return this.http.get<ICourse[]>(`${this.baseUrl}/Student/GetAllCourses`);
+  }
+
+  getStudentCourses(studentId: number): Observable<ICourse[]> {
+  return this.http.get<ICourse[]>( `${this.baseUrl}/Student/GetStudentCourses/${studentId}`);
+}
 
 }
