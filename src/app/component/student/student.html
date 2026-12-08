@@ -29,12 +29,17 @@
         <td>{{ student.lastName }}</td>
         <td>{{ student.email }}</td>
         <td>{{ student.phoneNumber }}</td>
-        <td>{{ student.gender }}</td>
+        <td>{{ genderEnum[student.gender] }}</td>
         <td>{{ student.dateOfBirth | date }}</td>
         <td>
           <button class="btn btn-sm btn-warning me-2" (click)="editStudent(student)">
             Edit
           </button>
+
+          <button class="btn btn-sm btn-info me-2" (click)="viewCourses(student.studentId)">
+            View Courses
+          </button>
+
 
           <button class="btn btn-sm btn-danger" (click)="deleteStudent(student.studentId)">
             Delete
@@ -44,140 +49,187 @@
 
   </table>
 
+  <nav aria-label="Page navigation example">
+    <ul class="pagination">
+      <li class="page-item" [class.disabled]="currentPage==1"><a class="page-link"
+          (click)="onPageChange(currentPage-1)">Previous</a></li>
+      <li class="page-item" [class.active]="page==currentPage" *ngFor="let page of generatePageNumber()"><a
+          class="page-link" (click)="onPageChange(page)">{{page}}</a></li>
+      <li class="page-item" [class.disabled]="currentPage==totalPages"><a class="page-link"
+          (click)="onPageChange(currentPage+1)">Next</a></li>
+    </ul>
+  </nav>
+
 </div>
 
 
 
-<div class="modal fade" tabindex="-1" id="exampleModal" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" tabindex="-1" id="exampleModal"
+     aria-labelledby="exampleModalLabel" aria-hidden="true">
 
-  <div class="modal-dialog modal-dialog-centered">
-
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen">
     <div class="modal-content">
 
       <!-- Modal Header -->
       <div class="modal-header">
-
         <h5 class="modal-title">
           {{ isEdit ? 'Update Student' : 'Add Student' }}
         </h5>
 
-        <button type="button" class="btn-close" (click)="closeModel()">
-        </button>
-
+        <button type="button" class="btn-close" (click)="closeModel()"></button>
       </div>
-
 
       <!-- Modal Body -->
       <div class="modal-body">
 
         <form [formGroup]="studentForm" (ngSubmit)="OnSubmit()">
 
-          <!-- First Name -->
-          <div class="mb-3">
+          <!-- STEP 1: Personal Details -->
+          <div formGroupName="step1" *ngIf="currentStep === 1">
 
-            <label class="form-label">First Name</label>
+            <h6 class="mb-3">Step 1: Personal Details</h6>
 
-            <input type="text" class="form-control" formControlName="firstName" placeholder="Enter first name">
+            <!-- First Name -->
+            <div class="mb-3">
+              <label class="form-label">First Name</label>
+              <input type="text" class="form-control"
+                     formControlName="firstName"
+                     placeholder="Enter first name">
 
-            <small class="text-danger" *ngIf="studentForm.get('firstName')?.touched &&
-                          studentForm.get('firstName')?.hasError('required')">
-              First name is required.
-            </small>
+              <small class="text-danger"
+                     *ngIf="step1Form.get('firstName')?.touched &&
+                            step1Form.get('firstName')?.hasError('required')">
+                First name is required.
+              </small>
+            </div>
 
-          </div>
+            <!-- Last Name -->
+            <div class="mb-3">
+              <label class="form-label">Last Name</label>
+              <input type="text" class="form-control"
+                     formControlName="lastName"
+                     placeholder="Enter last name">
 
+              <small class="text-danger"
+                     *ngIf="step1Form.get('lastName')?.touched &&
+                            step1Form.get('lastName')?.hasError('required')">
+                Last name is required.
+              </small>
+            </div>
 
-          <!-- Last Name -->
-          <div class="mb-3">
+            <!-- Gender -->
+            <div class="mb-3">
+              <label class="form-label d-block">Gender</label>
 
-            <label class="form-label">Last Name</label>
+              <div class="form-check form-check-inline"
+                   *ngFor="let gender of genders">
+                <label>
+                  <input type="radio" formControlName="gender"
+                         [value]="gender.id">
+                  {{ gender.name }}
+                </label>
+              </div>
+            </div>
 
-            <input type="text" class="form-control" formControlName="lastName" placeholder="Enter last name">
+            <!-- Date of Birth -->
+            <div class="mb-3">
+              <label class="form-label">Date of Birth</label>
+              <input type="date" class="form-control"
+                     formControlName="dateOfBirth">
 
-            <small class="text-danger" *ngIf="studentForm.get('lastName')?.touched &&
-                          studentForm.get('lastName')?.hasError('required')">
-              Last name is required.
-            </small>
-
-          </div>
-
-
-          <!-- Email -->
-          <div class="mb-3">
-
-            <label class="form-label">Email</label>
-
-            <input type="email" class="form-control" formControlName="email" placeholder="Enter email">
-
-            <small class="text-danger" *ngIf="studentForm.get('email')?.touched &&
-                          studentForm.get('email')?.hasError('required')">
-              Email is required.
-            </small>
-
-            <small class="text-danger" *ngIf="studentForm.get('email')?.touched &&
-                          studentForm.get('email')?.hasError('email')">
-              Enter a valid email.
-            </small>
-
-          </div>
-
-
-          <!-- Phone -->
-          <div class="mb-3">
-
-            <label class="form-label">Phone Number</label>
-
-            <input type="text" class="form-control" formControlName="phoneNumber" placeholder="Enter phone number">
-
-            <small class="text-danger" *ngIf="studentForm.get('phoneNumber')?.touched &&
-                          studentForm.get('phoneNumber')?.invalid">
-              Enter a valid phone number (10-15 digits).
-            </small>
-
-          </div>
-
-
-          <!-- Gender Radio Buttons -->
-          <div class="mb-3">
-
-            <label class="form-label d-block">Gender</label>
-
-            <div class="form-check form-check-inline" *ngFor="let gender of genders">
-
-              <label>
-                <input type="radio" formControlName="gender" [value]="gender.id" />
-                {{ gender.name }}
-              </label>
-              
-
+              <small class="text-danger"
+                     *ngIf="step1Form.get('dateOfBirth')?.touched &&
+                            step1Form.get('dateOfBirth')?.hasError('required')">
+                Date of birth is required.
+              </small>
             </div>
 
           </div>
 
+          <!-- STEP 2: Contact Details -->
+          <div formGroupName="step2" *ngIf="currentStep === 2">
 
-          <!-- Date of Birth -->
-          <div class="mb-3">
+            <h6 class="mb-3">Step 2: Contact Details</h6>
 
-            <label class="form-label">Date of Birth</label>
+            <!-- Email -->
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control"
+                     formControlName="email"
+                     placeholder="Enter email">
 
-            <input type="date" class="form-control" formControlName="dateOfBirth">
+              <small class="text-danger"
+                     *ngIf="step2Form.get('email')?.touched &&
+                            step2Form.get('email')?.hasError('required')">
+                Email is required.
+              </small>
 
-            <small class="text-danger" *ngIf="studentForm.get('dateOfBirth')?.touched &&
-                          studentForm.get('dateOfBirth')?.hasError('required')">
-              Date of birth is required.
-            </small>
+              <small class="text-danger"
+                     *ngIf="step2Form.get('email')?.touched &&
+                            step2Form.get('email')?.hasError('email')">
+                Enter a valid email.
+              </small>
+            </div>
+
+            <!-- Phone -->
+            <div class="mb-3">
+              <label class="form-label">Phone Number</label>
+              <input type="text" class="form-control"
+                     formControlName="phoneNumber"
+                     placeholder="Enter phone number">
+
+              <small class="text-danger"
+                     *ngIf="step2Form.get('phoneNumber')?.touched &&
+                            step2Form.get('phoneNumber')?.invalid">
+                Enter a valid phone number (10-15 digits).
+              </small>
+            </div>
 
           </div>
 
+          <!-- STEP 3: Courses -->
+          <div formGroupName="step3" *ngIf="currentStep === 3">
+
+            <h6 class="mb-3">Step 3: Select Courses</h6>
+
+            <div class="mb-3">
+              <div class="form-check" *ngFor="let course of courseList">
+
+                <input type="checkbox" class="form-check-input"
+                       [checked]="selectedCourseIds.includes(course.courseId)"
+                       (change)="onCourseChange($event, course.courseId)">
+
+                <label class="form-check-label">
+                  {{ course.courseName }}
+                </label>
+
+              </div>
+            </div>
+
+          </div>
 
           <!-- Modal Footer -->
           <div class="modal-footer px-0 pb-0">
 
-            <button type="button" class="btn btn-secondary" (click)="closeModel()">
+            <button type="button" class="btn btn-secondary"
+                    (click)="closeModel()">
               Cancel
             </button>
 
-            <button type="submit" class="btn btn-primary">
+            <button type="button" class="btn btn-secondary"
+                    *ngIf="currentStep > 1"
+                    (click)="previousStep()">
+              Previous
+            </button>
+
+            <button type="button" class="btn btn-primary"
+                    *ngIf="currentStep < 3"
+                    (click)="nextStep()">
+              Next
+            </button>
+
+            <button type="submit" class="btn btn-success"
+                    *ngIf="currentStep === 3">
               {{ isEdit ? 'Update Student' : 'Save Student' }}
             </button>
 
@@ -186,8 +238,46 @@
         </form>
 
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- course modal -->
+
+<div class="modal fade" id="courseModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <!-- {{ selectedStudentName }} - Courses -->
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal">
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div *ngIf="studentCourses.length > 0; else noCourses">
+          <ul class="list-group">
+            <li class="list-group-item"
+                *ngFor="let course of studentCourses">
+              {{ course.courseName }}
+            </li>
+          </ul>
+        </div>
+
+        <ng-template #noCourses>
+          <p class="text-muted mb-0">
+            No courses assigned to this student.
+          </p>
+        </ng-template>
+
+      </div>
 
     </div>
-
   </div>
 </div>

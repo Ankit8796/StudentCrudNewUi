@@ -8,6 +8,7 @@ export interface Istudent {
     phoneNumber: string;
     gender: Gender;
     dateOfBirth: string;
+    courseIds: number[];
 }
 export interface IreturnMessage {
     message?: string,
@@ -17,4 +18,17 @@ export interface IreturnMessage {
 export interface IFilterStudent {
     pageNumber?: number;
 
+}
+
+export interface IPagedResult<T> {
+  data: T[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface ICourse {
+    courseId: number;
+    courseName: string;
 }
